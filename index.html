@@ -100,6 +100,7 @@
       background: var(--bg-light);
       color: var(--text-dark);
       overflow-x: hidden;
+      cursor: none;
     }
 
     /* Custom scrollbar */
@@ -110,8 +111,34 @@
     img { max-width: 100%; display: block; }
     a { text-decoration: none; color: inherit; }
     ul { list-style: none; }
+    button { cursor: pointer; font-family: var(--font-body); border: none; outline: none; }
 
-  
+    /* =============================================
+       CUSTOM CURSOR
+    ============================================= */
+    #cursor-dot {
+      width: 8px; height: 8px;
+      background: var(--plum);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 99999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s;
+    }
+    #cursor-ring {
+      width: 36px; height: 36px;
+      border: 2px solid var(--rose);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 99998;
+      transform: translate(-50%, -50%);
+      transition: all 0.15s ease;
+    }
+
     /* =============================================
        SCROLL PROGRESS BAR
     ============================================= */
@@ -739,6 +766,7 @@
       transition: all var(--transition);
       position: relative;
       overflow: hidden;
+      cursor: default;
     }
     .service-card::before {
       content: '';
@@ -1052,6 +1080,7 @@
       border-radius: var(--radius-sm);
       overflow: hidden;
       position: relative;
+      cursor: pointer;
       background: rgba(255,255,255,0.08);
     }
     .insta-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
@@ -1195,7 +1224,7 @@
     }
     .form-control::placeholder { color: var(--text-soft); }
 
-    select.form-control { appearance: none; }
+    select.form-control { appearance: none; cursor: pointer; }
 
     .btn-submit {
       width: 100%;
@@ -1254,6 +1283,7 @@
       justify-content: space-between;
       gap: 20px;
       padding: 22px 28px;
+      cursor: pointer;
       background: transparent;
       width: 100%;
       text-align: left;
@@ -1528,6 +1558,9 @@
 </head>
 
 <body>
+  <!-- Custom Cursor -->
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
   <!-- Scroll Progress -->
   <div id="scroll-progress" role="progressbar" aria-label="Page scroll progress"></div>
   <!-- Mouse Glow -->
@@ -2379,7 +2412,42 @@
       }, 2600);
     });
 
+    // ============ CUSTOM CURSOR ============
+    const cursorDot  = document.getElementById('cursor-dot');
+    const cursorRing = document.getElementById('cursor-ring');
 
+    let mouseX = 0, mouseY = 0;
+    let ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursorDot.style.left  = mouseX + 'px';
+      cursorDot.style.top   = mouseY + 'px';
+      document.getElementById('mouse-glow').style.left = mouseX + 'px';
+      document.getElementById('mouse-glow').style.top  = mouseY + 'px';
+    });
+
+    function animateCursor() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      cursorRing.style.left = ringX + 'px';
+      cursorRing.style.top  = ringY + 'px';
+      requestAnimationFrame(animateCursor);
+    }
+    animateCursor();
+
+    // Scale cursor on hoverable elements
+    document.querySelectorAll('a, button, .service-card, .why-card, .faq-question, .testimonial-card, .insta-item').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursorRing.style.transform = 'translate(-50%, -50%) scale(1.6)';
+        cursorRing.style.borderColor = 'var(--plum)';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursorRing.style.transform = 'translate(-50%, -50%) scale(1)';
+        cursorRing.style.borderColor = 'var(--rose)';
+      });
+    });
 
     // ============ NAVBAR ============
     const navbar = document.getElementById('navbar');
@@ -2528,7 +2596,13 @@
       lazyImgs.forEach(img => obsLazy.observe(img));
     }
 
-    
+    // ============ TOUCH: remove cursor on touch devices ============
+    window.addEventListener('touchstart', () => {
+      cursorDot.style.display  = 'none';
+      cursorRing.style.display = 'none';
+      document.body.style.cursor = 'auto';
+    }, { once: true });
+  </script>
 
   <!--
   ===================================================================
